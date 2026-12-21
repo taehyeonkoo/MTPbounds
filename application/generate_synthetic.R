@@ -18,17 +18,23 @@ generate_synthetic <- function() {
     hbp_bl = rbinom(n, 1, .06), diab_bl = rbinom(n, 1, .04),
     born_in_usa = rbinom(n, 1, .2)
   )
-  # A shared factor for the first five classes, and a second factor
-  # shared by the last two and, to a lesser extent, neonicotinoids.
+  # Tune the two shared factors and low-exposure mixture to the aggregate
+  # overlap in Table S4 and the correlations in Figure S10, not to outcomes.
   exposure_names <- paste0(c("op", "pyr", "carb", "neo", "mn", "gly", "paraq"),
                            "_kg_2_year_time_3")
-  f <- c(.92, .94, .95, .87, .96, .36, .49)
-  g <- c(0, 0, 0, .30, 0, .64, .57)
+  f <- c(.79, .87, .89, .45, .96, .09, .28)
+  g <- c(.18, -.08, 0, .75, 0, .64, .80)
+  log_sd <- c(.85, .85, .85, .40, .85, 1.10, 1.10)
   scales <- c(100, 25, 40, 10, 80, 120, 20)
   draw <- function(n) {
     z <- outer(rnorm(n), f) + outer(rnorm(n), g) +
       sweep(matrix(rnorm(n * 7L), n), 2, sqrt(1 - f^2 - g^2), "*")
-    sweep(exp(.60 * z), 2, scales, "*")
+    a <- exp(sweep(z, 2, log_sd, "*"))
+    # A common group indicator makes jointly low exposures more frequent.
+    u <- runif(n)
+    a[u < .40, 1:5] <- .05 * a[u < .40, 1:5]
+    a[u < .20, 6:7] <- .05 * a[u < .20, 6:7]
+    sweep(a, 2, scales, "*")
   }
   A <- draw(n)
   # Four earlier-period exposure vectors replace missing third-period vectors.

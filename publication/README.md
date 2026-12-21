@@ -84,15 +84,21 @@ stand-in for the **aligned** input, not a reconstruction of raw study visits.
 The generator refuses to overwrite a file. Choose a new output path for
 each run and keep synthetic results separate from study results.
 
-The example follows the aggregate counts in Section 7 and Supplement D.1:
-seven correlated, artificial lognormal exposures, with four earlier-period
-vectors used in place of missing third-period values, and a separate 95th
-percentile cap for each exposure across 303 rows. Of the 259 eligible rows,
+The example follows the aggregate counts in Section 7 and Supplement D.1.
+It draws seven correlated exposures from a mixture of lognormal distributions,
+uses four earlier-period vectors in place of missing third-period values and
+caps each exposure at its 95th percentile across 303 rows. Of the 259 eligible rows,
 39 have a positive third-period outcome. The runner uses the period-5
 outcome for 230 rows, period 4 for nine and period 3 for twenty. The
-covariate distributions, exposure scales and loadings, outcome mechanism
-and reasons for excluding the other 44 rows are illustrative. Estimates,
-overlap and confidence intervals from this example are not study findings.
+covariate distributions, exposure scales, outcome mechanism and reasons
+for excluding the other 44 rows are illustrative.
+
+The two shared factors and a low-exposure component approximate the
+reported exposure correlations (Figure S10) and inside proportions for
+the joint and neonicotinoid-only policies at 1%, 5%, 10% and 20% reductions
+(Table S4). Calibration uses only the manuscript's aggregate targets and the
+fixed example seed. It does not target health effects or confidence
+intervals. Synthetic results are not estimates for the cohort.
 
 For a quick check of input generation and selection in all four arms, no
 model fitting is required:
