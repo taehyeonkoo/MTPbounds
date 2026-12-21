@@ -1,8 +1,12 @@
-# Reproducing the current manuscript figures
+# Replication notes
 
-Run commands from the repository root. The new entry points refuse to
-overwrite existing outputs. Figure rendering and numerical reruns are
-separate; restricted application data are not distributed.
+Run the commands from the repository root and use a new output directory
+for each run. Keep CHAMACOS data and all files derived from them outside
+the repository. Do not commit them.
+
+We used R 4.2.1 for estimation. The [package list](validated_server_packages.tsv)
+records the versions used on the server. The plotting scripts also use
+`ggplot2`, `patchwork`, `scales` and `ggcorrplot`.
 
 ## Simulation figures without refitting
 
@@ -48,6 +52,35 @@ recorded. Neither rule is a theoretical coverage guarantee. Outward smoothing
 and full-sample fitting remain empirical implementation choices. The
 cross-fitted application estimates its metric within training folds and is
 not asserted to satisfy every fixed-metric condition of the corollary.
+
+## Running the simulations
+
+The main grid contains 768 settings and the trimming comparison contains 48.
+Each Slurm task runs 500 replications for one setting. Adjust the R module
+in the batch scripts for your cluster.
+
+```sh
+mkdir -p out
+python3 slurm/input-gen.py slurm/inputs/sim_main/input
+sbatch slurm/run_sim_exact
+python3 slurm/input-gen.py slurm/inputs/sim_trimmed/input
+sbatch slurm/run_sim_trimmed
+```
+
+After generating the main inputs, you can run one setting locally with
+20 replications:
+
+```sh
+B_REPS=20 Rscript --vanilla -e 'source("simulation/run_simulation.R")' \
+  < slurm/inputs/sim_main/input.0
+```
+
+Check the failure flags before using the results. The script saves
+diagnostics even when it exits with an error. Set `CERTIFY_GEOMETRY=1`
+to reject uncertified geometry.
+
+Run `Rscript --vanilla simulation/true_overlap_hdr.R` for the population
+overlap illustration.
 
 ## Rerun the validated DGP3 grid
 
