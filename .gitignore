@@ -1,0 +1,41 @@
+# Restricted data: the CHAMACOS files must NEVER be committed. The repository
+# ships code only; data live under data/ locally and stay there.
+data/
+*.rds
+*.RData
+*.Rdata
+*.zip
+*.csv
+*.tar
+*.tar.gz
+*.tgz
+*.pdf
+*.png
+*.log
+*.partial
+*.lock/
+private/
+logs/
+# Data files and result directories carrying CHAMACOS content. Extension- and
+# directory-scoped on purpose: a bare CHAMACOS* also matches the application
+# SOURCE files on case-insensitive filesystems, which silently drops the whole
+# application pipeline from the repository.
+CHAMACOS*/
+CHAMACOS*.rds
+CHAMACOS*.RData
+CHAMACOS*.csv
+CHAMACOS*.zip
+longitudinal_data_aligned.rds
+
+# Generated at run time
+results/
+figures/
+out/
+output/
+slurm/inputs/*/input.[0-9]*
+
+# Editor / OS noise
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/

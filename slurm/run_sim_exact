@@ -1,0 +1,30 @@
+#!/bin/bash
+#SBATCH --partition=cpu
+#SBATCH --job-name=mtp_sim_exact
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=48
+#SBATCH --mem=96G
+#SBATCH --time=12:00:00
+#SBATCH --requeue
+#SBATCH --export=ALL
+#SBATCH --output=out/sim_exact.%A.%a.out
+#SBATCH -a 0-767
+
+# Main simulation grid (exact geometry). Generate the per-task inputs first:
+#   python3 slurm/input-gen.py slurm/inputs/sim_main/input
+# Submit from the repository root. Adjust the module line to your cluster.
+module load R/4.2.1
+export LD_LIBRARY_PATH="$(R RHOME)/lib:${LD_LIBRARY_PATH}"
+
+cd "${MTP_PROJ:-$SLURM_SUBMIT_DIR}"
+mkdir -p out results
+
+echo "Simulation task ${SLURM_ARRAY_TASK_ID} on $(hostname)"
+GEOM=exact CERTIFY_GEOMETRY=1 \
+SMOOTH_DIR=outward SPLIT_FRAC=0 RHO=0.05 Q_LIP=0.99 HDR_ALPHA=0.01 \
+EPS_MIN_FRAC=0.002 L_SCALE=1 J_EPS=5 B_REPS=500 \
+  Rscript --vanilla -e 'source("simulation/run_simulation.R")' \
+  < slurm/inputs/sim_main/input.${SLURM_ARRAY_TASK_ID}
+
+echo "Done. Results are under results/"

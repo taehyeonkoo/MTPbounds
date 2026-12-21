@@ -1,0 +1,40 @@
+#!/bin/bash
+#SBATCH --partition=cpu
+#SBATCH --job-name=mtp_sim_trimmed
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=32G
+#SBATCH --time=2-00:00:00
+#SBATCH --requeue
+#SBATCH --export=ALL
+#SBATCH --output=out/sim_trimmed.%A.%a.out
+#SBATCH -a 0-47
+
+# Density-trimmed standard MTP estimator on the main grid (Section 6):
+# 4 n x 3 DGP x 2 kappa x 2 Q = 48 cells, cross-fitted, DR. TRIM_ORACLE=1 uses
+# the true conditional density and its population t-quantile, so the trimming
+# set is the true (1 - t) highest-density region. Seeds and data generation
+# match run_sim_exact, so each replication is paired with the main grid.
+# t = 0 reproduces the standard MTP estimator.
+# Generate the per-task inputs first:
+#   python3 slurm/input-gen.py slurm/inputs/sim_trimmed/input
+# Submit from the repository root. Adjust the module line to your cluster.
+module load R/4.2.1
+export LD_LIBRARY_PATH="$(R RHOME)/lib:${LD_LIBRARY_PATH}"
+
+# Pin threading runtimes before R starts, so mclapply's forks cannot deadlock.
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OMP_THREAD_LIMIT=1
+
+cd "${MTP_PROJ:-$SLURM_SUBMIT_DIR}"
+mkdir -p out results
+
+echo "Trimmed simulation task ${SLURM_ARRAY_TASK_ID} on $(hostname)"
+TRIM_ORACLE=1 TRIM_LEVELS="0,0.01,0.05,0.1,0.2" MC_PRESCHEDULE=0 REP_TIMEOUT_SEC=3600 \
+  Rscript --vanilla -e 'source("simulation/run_trimmed.R")' \
+  < slurm/inputs/sim_trimmed/input.${SLURM_ARRAY_TASK_ID}
+RC=$?
+
+echo "Rscript exit: ${RC}"
+exit ${RC}
